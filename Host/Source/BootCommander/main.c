@@ -471,10 +471,26 @@ int main(int argc, char const * const argv[])
             currentWriteDataPtr);
           if (currentWriteResult != BLT_RESULT_OK)
           {
-            /* Set error code. */
-            result = RESULT_ERROR_MEMORY_PROGRAM;
-            /* Error detected so abort program operation. */
-            break;
+            /* Manually added retry logic here - Hecto */
+            uint8_t retries = 10; 
+            bool retryState = false; 
+            for(uint8_t i = 0; i < retries; i++)
+            {
+              currentWriteResult = BltSessionWriteData(currentWriteBase, currentWriteCnt, currentWriteDataPtr);
+              if(currentWriteResult == BLT_RESULT_OK)
+              {
+                retryState = true; 
+                break; 
+              }
+            }
+
+            if(!retryState)
+            {
+              /* Set error code. */
+              result = RESULT_ERROR_MEMORY_PROGRAM;
+              /* Error detected so abort program operation. */
+              break;
+            }
           }
           /* Update loop variables. */
           currentWriteBase += currentWriteCnt;
